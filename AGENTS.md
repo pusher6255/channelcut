@@ -6,6 +6,6 @@ Preserve channel names, handles, user data, and localized YouTube recognition lo
 
 # ChannelCut Release
 
-ChannelCut ships through AMO unlisted (self-distributed) automatic signing. Keep the fixed add-on ID `yt-blocker@pusher6255.github.io` and the public `update_url` in the manifest unchanged.
+ChannelCut ships through AMO unlisted (self-distributed) automatic signing from `v*` tags in pusher6255/channelcut, which also hosts the signed XPI and `updates.json` as GitHub Releases. Keep the fixed add-on ID `yt-blocker@pusher6255.github.io` and the public `update_url` in the manifest unchanged.
 
 Write clean code that passes AMO automatic validation without warnings. Run `npm run lint` (web-ext lint) and `npm test` before every signing, and never sign a build with lint warnings or errors.

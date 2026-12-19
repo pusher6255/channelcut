@@ -3,8 +3,8 @@ import { createHash } from "node:crypto";
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import Zip from "adm-zip";
 
-const repo = "pusher6255/channelcut-dev";
-const base = "https://github.com/pusher6255/channelcut-releases/releases";
+const repo = "pusher6255/channelcut";
+const base = "https://github.com/pusher6255/channelcut/releases";
 const source = JSON.parse(readFileSync("extension/manifest.json"));
 const { id, update_url } = source.browser_specific_settings.gecko;
 const { version } = source;

@@ -4,7 +4,7 @@
 
 ## 설치와 사용
 
-1. [AMO 개발자 허브](https://addons.mozilla.org/en-US/developers/addons)에서 해당 확장의 Manage Status & Versions → 승인된 Unlisted 버전의 서명 XPI를 내려받습니다. 설치 파일은 [공개 릴리스](https://github.com/pusher6255/channelcut-releases/releases/latest/download/blocker.xpi)에서도 받습니다. ZIP은 검토용 원본입니다.
+1. [AMO 개발자 허브](https://addons.mozilla.org/en-US/developers/addons)에서 해당 확장의 Manage Status & Versions → 승인된 Unlisted 버전의 서명 XPI를 내려받습니다. 설치 파일은 [최신 릴리스](https://github.com/pusher6255/channelcut/releases/latest/download/blocker.xpi)에서도 받습니다. ZIP은 검토용 원본입니다.
 2. Firefox에서 `about:addons` → 톱니바퀴 → 파일에서 부가 기능 설치로 XPI를 선택하고 www.youtube.com 접근을 허용합니다. 열려 있던 YouTube 탭은 새로고침합니다.
 3. 홈, 검색 결과, 추천 사이드바, Shorts 카드와 피드에서 왼쪽 위 **Block channel**을 누릅니다. 피드에서는 영상과 소리를 가리고 스크롤 공간을 유지합니다. 다음 영상으로 스크롤하세요.
 4. 확장 아이콘을 열고 이름·핸들·ID를 검색해 **Unblock**하면 남아 있는 카드가 복원됩니다. 재생은 직접 시작해야 할 수 있습니다.
@@ -27,14 +27,14 @@ npm ci --ignore-scripts
 npm test
 npm run lint
 npm run build
-node scripts/update.mjs v1.0.3
+node scripts/update.mjs "v$(node -p 'require("./extension/manifest.json").version')"
 ```
 
 extension/ 원본만 web-ext-artifacts/에 ZIP으로 묶습니다. 트랜스파일·압축 변환은 없습니다. lint는 자체 호스팅 모드입니다. DOM 테스트에서만 jsdom 합성 클릭을 허용합니다. 업데이트 테스트의 서명 파일은 구조 검사 전용 모형입니다.
 
 실제 화면은 별도 프로필에서 `npx web-ext run -s extension`으로 실행하거나 about:debugging → 이 Firefox → 임시 부가 기능 로드에서 extension/manifest.json을 엽니다. 동일 이름의 다른 채널, 검색과 뒤로가기, 무한 스크롤, Shorts 전환, 다른 탭에서 해제, 재시작 후 동기화를 점검합니다. 임시 로드는 재시작 시 해제됩니다.
 
-## 비공개 서명
+## 수동 서명
 
 [Mozilla 개발자 허브](https://addons.mozilla.org/en-US/developers/)에서 최초 제출은 **On your own**, 이후에는 기존 확장에 새 버전을 제출합니다. 1.0.1부터 이름이 ChannelCut으로 바뀌었습니다. 기존 확장을 지우지 않고 새 버전을 설치하면 같은 ID와 차단 목록을 사용합니다. 이미 제출한 버전은 재사용하지 않습니다. 심사 중에는 승인 후 기존 버전에서 파일을 받으세요. API 사용 시 [AMO API 키](https://addons.mozilla.org/en-US/developers/addon/api/key/)의 발급자와 비밀을 각각 WEB_EXT_API_KEY와 WEB_EXT_API_SECRET 환경 변수로 안전하게 주입합니다. 키를 파일이나 로그에 남기지 않습니다.
 
@@ -47,14 +47,13 @@ node scripts/update.mjs "v$(node -p 'require("./extension/manifest.json").versio
 
 ## GitHub 자동 업데이트
 
-소스는 비공개 pusher6255/channelcut-dev에 보관합니다. 1.0.2 이하 사용자는 기존 확장을 제거하지 않고 1.0.3 이상을 한 번 직접 설치해야 합니다. 이후 Firefox가 [업데이트 목록](https://github.com/pusher6255/channelcut-releases/releases/latest/download/updates.json)에서 새 버전을 찾습니다. Firefox에서 자동 업데이트를 허용하세요.
+소스, 서명 XPI와 업데이트 목록은 모두 공개 저장소 pusher6255/channelcut에서 관리합니다. 1.0.3 이하 사용자는 기존 확장을 제거하지 않고 1.0.4 이상을 한 번 직접 설치해야 합니다. 이후 Firefox가 [업데이트 목록](https://github.com/pusher6255/channelcut/releases/latest/download/updates.json)에서 새 버전을 찾습니다. Firefox에서 자동 업데이트를 허용하세요.
 
-- 비공개 저장소의 Actions secrets에 AMO_JWT_ISSUER, AMO_JWT_SECRET 및 공개 저장소 전용 쓰기 배포 키 RELEASE_DEPLOY_KEY를 설정합니다. 배포 키의 공개키는 channelcut-releases의 Deploy keys에만 등록합니다. 개인 GitHub 토큰은 사용하지 않습니다.
-- main 푸시는 테스트, 빌드, 공개 저장소 SSH 쓰기 권한 모의 검사를 실행합니다. 신뢰하는 관리자만 main과 릴리스 태그에 쓰도록 관리하세요. GitHub SSH 호스트 키 변경 시 공식 메타데이터를 확인하여 scripts/github_known_hosts를 갱신합니다.
-- 1.0.3부터 태그 기반 CI가 서명합니다. 새 릴리스마다 manifest 버전을 올리고 main 검증 후 해당 커밋에 일치하는 새 태그(예: v1.0.4)를 만들어 origin에 푸시합니다. 같은 버전을 개발자 허브에 수동으로 함께 제출하지 마세요.
-- 태그 푸시가 web-ext sign --channel unlisted를 실행합니다. 원본과 서명본의 일치 여부, 버전, ID, 업데이트 URL과 SHA-256을 검사한 다음 별도 클론에 blocker.xpi와 updates.json만 복사합니다. 공개 XPI 자체에는 실행에 필요한 확장 소스가 포함됩니다.
-- 공개 저장소의 Publish ChannelCut 워크플로가 두 파일을 재검증하고 버전별 GitHub Release를 발행한 다음 익명 다운로드를 대조합니다. 두 저장소의 Actions 결과를 각각 확인하세요.
+- Actions secrets에는 AMO_JWT_ISSUER와 AMO_JWT_SECRET만 설정합니다. 릴리스 발행은 워크플로의 기본 GITHUB_TOKEN(해당 작업에서만 contents: write)을 사용하며 개인 GitHub 토큰이나 배포 키는 사용하지 않습니다.
+- main 푸시와 풀 리퀘스트는 테스트, 경고 없는 lint, 빌드만 실행하며 시크릿을 사용하지 않습니다. 신뢰하는 관리자만 main과 릴리스 태그에 쓰도록 관리하세요.
+- 새 릴리스마다 manifest 버전을 올리고 main 검증 후 해당 커밋에 일치하는 새 태그(예: v1.0.5)를 만들어 origin에 푸시합니다. 같은 버전을 개발자 허브에 수동으로 함께 제출하지 마세요.
+- 태그 푸시가 lint 후 web-ext sign --channel unlisted를 실행합니다. 원본과 서명본의 일치 여부, 버전, ID, 업데이트 URL과 SHA-256을 검사한 다음 버전별 GitHub Release에 blocker.xpi와 updates.json을 올리고 익명 다운로드를 대조합니다.
 - 서명 단계는 먼저 AMO API로 같은 버전의 기존 접수를 조회합니다. 이미 접수된 버전은 다시 제출하지 않고 승인을 기다린 뒤 해당 서명 파일을 내려받습니다. 태그를 옮기지 말고 Actions에서 main 브랜치로 Verify and release ChannelCut을 수동 실행하며 release_tag에 기존 태그를 입력해 재시도합니다. 확장 파일이 태그와 다르면 실행을 거부합니다.
-- 심사 지연 또는 실패 시 AMO 접수 내역을 먼저 확인합니다. 승인된 XPI와 위 검사 명령으로 만든 updates.json 또는 비공개 Actions의 signed-package 아티팩트를 사용해 별도 공개 저장소 클론에 두 파일만 커밋합니다. 공개 워크플로만 실패하면 해당 저장소에서 재실행합니다.
+- 심사 지연 또는 실패 시 AMO 접수 내역을 먼저 확인한 뒤 위 방법으로 재시도합니다. 실행마다 signed-package 아티팩트에 두 파일이 남습니다.
 
 [Mozilla 업데이트 안내](https://extensionworkshop.com/documentation/manage/updating-your-extension/)

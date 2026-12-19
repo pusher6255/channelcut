@@ -3,6 +3,7 @@ on:
   push:
     branches: [main]
     tags: ['v*']
+  pull_request:
   workflow_dispatch:
     inputs:
       release_tag:
@@ -11,13 +12,38 @@ on:
         default: ''
 permissions:
   contents: read
-concurrency: channelcut-${{ inputs.release_tag || github.ref_type }}
+concurrency: channelcut-${{ inputs.release_tag || github.ref }}
 env:
-  RELEASE_TAG: ${{ inputs.release_tag || (github.ref_type == 'tag' && github.ref_name) || '' }}
+  RELEASE_TAG: ${{ github.event_name != 'pull_request' && (inputs.release_tag || (github.ref_type == 'tag' && github.ref_name)) || '' }}
 jobs:
-  package:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Fetch the exact source archive (supports SHA-256 repositories)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -eo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/tarball/$SHA" | tar -xz --strip-components=1
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts
+      - name: Test, lint without warnings and build
+        run: |
+          npm test
+          npm run lint
+          npm run build
+
+  release:
+    needs: verify
+    if: github.event_name != 'pull_request' && (github.ref_type == 'tag' || inputs.release_tag != '')
     runs-on: ubuntu-latest
     timeout-minutes: 65
+    permissions:
+      contents: write
     steps:
       - name: Fetch the exact source archive (supports SHA-256 repositories)
         env:
@@ -29,32 +55,21 @@ jobs:
         with:
           node-version: 24
       - run: npm ci --ignore-scripts
-      - name: Validate source and tag
+      - name: Validate release tag
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -eo pipefail
-          test "$GITHUB_REPOSITORY" = pusher6255/channelcut-dev
-          test "${{ github.event.repository.private }}" = true
-          npm test
-          npm run lint
-          npm run build
-          if [[ -n "$RELEASE_TAG" ]]; then
-            [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
-            if [[ "$GITHUB_REF_TYPE" != tag ]]; then
-              test "$GITHUB_REF" = refs/heads/main
-              gh api "repos/$GITHUB_REPOSITORY/compare/$RELEASE_TAG...$GITHUB_SHA" > compare.json
-              jq -e '(.status == "identical" or .status == "ahead") and ([.files[]?.filename | select(startswith("extension/"))] | length == 0)' compare.json
-              rm compare.json
-            fi
-            node scripts/update.mjs "$RELEASE_TAG"
+          test "$GITHUB_REPOSITORY" = pusher6255/channelcut
+          [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          if [[ "$GITHUB_REF_TYPE" != tag ]]; then
+            test "$GITHUB_REF" = refs/heads/main
+            gh api "repos/$GITHUB_REPOSITORY/compare/$RELEASE_TAG...$GITHUB_SHA" > "$RUNNER_TEMP/compare.json"
+            jq -e '(.status == "identical" or .status == "ahead") and ([.files[]?.filename | select(startswith("extension/"))] | length == 0)' "$RUNNER_TEMP/compare.json"
           fi
-      - name: Check release repository access before signing
-        env:
-          DEPLOY_KEY: ${{ secrets.RELEASE_DEPLOY_KEY }}
-        run: bash scripts/transfer.sh check
-      - name: Sign new version on AMO (or fetch it if already submitted)
-        if: env.RELEASE_TAG != ''
+          npm run lint
+          node scripts/update.mjs "$RELEASE_TAG"
+      - name: Sign on AMO as unlisted (or fetch the version if already submitted)
         env:
           WEB_EXT_API_KEY: ${{ secrets.AMO_JWT_ISSUER }}
           WEB_EXT_API_SECRET: ${{ secrets.AMO_JWT_SECRET }}
@@ -69,16 +84,35 @@ jobs:
           fi
           rm -f extension/.amo-upload-uuid
           node scripts/update.mjs "$RELEASE_TAG" signed
-          mv signed/*.xpi blocker.xpi
+          mkdir release
+          mv signed/*.xpi release/blocker.xpi
+          mv signed/updates.json release/updates.json
       - uses: actions/upload-artifact@v4
-        if: env.RELEASE_TAG != ''
         with:
           name: signed-package
-          path: |
-            blocker.xpi
-            signed/updates.json
-      - name: Transfer signed release only
-        if: env.RELEASE_TAG != ''
+          path: release/
+      - name: Publish GitHub Release and verify anonymous downloads
         env:
-          DEPLOY_KEY: ${{ secrets.RELEASE_DEPLOY_KEY }}
-        run: bash scripts/transfer.sh publish
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cd release
+          base="https://github.com/$GITHUB_REPOSITORY/releases"
+          latest=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name 2>/dev/null || true)
+          [[ -z "$latest" || "$latest" == "$RELEASE_TAG" || $(printf '%s\n' "$latest" "$RELEASE_TAG" | sort -V | tail -1) == "$RELEASE_TAG" ]]
+          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            gh release upload "$RELEASE_TAG" blocker.xpi updates.json --clobber
+            gh release edit "$RELEASE_TAG" --draft=false --latest
+          else
+            gh release create "$RELEASE_TAG" --verify-tag --latest --title "ChannelCut ${RELEASE_TAG#v}" \
+              --notes "Signed Firefox extension (AMO unlisted). Install blocker.xpi; Firefox updates from updates.json." \
+              blocker.xpi updates.json
+          fi
+          for i in {1..12}; do
+            if curl -fsSL "$base/latest/download/updates.json" | cmp - updates.json &&
+               curl -fsSL "$base/download/$RELEASE_TAG/blocker.xpi" | cmp - blocker.xpi; then
+              exit 0
+            fi
+            sleep 10
+          done
+          exit 1
