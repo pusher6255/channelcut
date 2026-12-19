@@ -1,0 +1,1 @@
+{"private":true,"scripts":{"test":"node --test","lint":"web-ext lint -s extension --self-hosted --warnings-as-errors","build":"web-ext build -s extension --overwrite-dest"},"devDependencies":{"adm-zip":"^0.6.1","jsdom":"^31.3.0","web-ext":"^10.10.0"},"name":"channelcut-dev"}

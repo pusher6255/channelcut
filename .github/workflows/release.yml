@@ -1,0 +1,55 @@
+name: Verify and release ChannelCut
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: channelcut-${{ github.ref_type }}
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 65
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts
+      - name: Validate source and tag
+        run: |
+          test "$GITHUB_REPOSITORY" = pusher6255/channelcut-dev
+          test "${{ github.event.repository.private }}" = true
+          npm test
+          npm run lint
+          npm run build
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then node scripts/update.mjs "$GITHUB_REF_NAME"; fi
+      - name: Check release repository access before signing
+        env:
+          DEPLOY_KEY: ${{ secrets.RELEASE_DEPLOY_KEY }}
+        run: bash scripts/transfer.sh check
+      - name: Sign new version on AMO
+        if: github.ref_type == 'tag' && github.event_name == 'push'
+        env:
+          WEB_EXT_API_KEY: ${{ secrets.AMO_JWT_ISSUER }}
+          WEB_EXT_API_SECRET: ${{ secrets.AMO_JWT_SECRET }}
+        run: |
+          test -n "$WEB_EXT_API_KEY" && test -n "$WEB_EXT_API_SECRET" || exit 1
+          node_modules/.bin/web-ext sign -s extension -a signed --channel unlisted --approval-timeout 3000000
+          node scripts/update.mjs "$GITHUB_REF_NAME" signed
+          mv signed/*.xpi blocker.xpi
+      - uses: actions/upload-artifact@v4
+        if: github.ref_type == 'tag' && github.event_name == 'push'
+        with:
+          name: signed-package
+          path: |
+            blocker.xpi
+            signed/updates.json
+      - name: Transfer signed release only
+        if: github.ref_type == 'tag' && github.event_name == 'push'
+        env:
+          DEPLOY_KEY: ${{ secrets.RELEASE_DEPLOY_KEY }}
+        run: bash scripts/transfer.sh publish

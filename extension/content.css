@@ -1,0 +1,19 @@
+[data-yb-hidden] {display:none!important}
+ytd-reel-video-renderer[data-yb-hidden] {
+  display:block!important; visibility:hidden!important;
+}
+[data-yb-static] {position:relative!important}
+button.yb-block {
+  position:absolute; top:9px; left:9px; z-index:20;
+  background:#090909; color:white; font:600 13px/1.4 system-ui;
+  padding:6px 11px; border:1px solid #aaa; border-radius:18px;
+  cursor:pointer; box-shadow:0 1px 4px #0004;
+}
+button.yb-block:hover {background:#343434}
+button.yb-block:focus-visible {outline:3px solid white; outline-offset:2px; box-shadow:0 0 0 6px black}
+button.yb-block:disabled {background:#222; color:#aaa; cursor:wait}
+#yb-alert {
+  position:fixed; bottom:60px; left:50%; transform:translateX(-50%);
+  padding:14px; border-radius:12px; background:#111; color:#ffd6d6; border:1px solid #e99;
+  font:15px system-ui; z-index:2147483647;
+}

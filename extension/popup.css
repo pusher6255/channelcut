@@ -1,0 +1,21 @@
+:root {color-scheme:dark; background:#090909; color:#fafafa}
+body {margin:0; width:360px; font:14px/1.5 system-ui}
+header {padding:18px 18px 12px}
+h1 {display:flex;align-items:center;gap:9px;font-size:20px;letter-spacing:-.5px;margin:0}
+.summary {display:flex;align-items:center;gap:8px;margin:19px 0 10px;font-weight:600}
+#count {background:#333;border-radius:14px;font-size:12px;padding:2px 8px}
+input,button {font:inherit;color:#fff;background:#1c1c1c;border-radius:9px;border:1px solid #666;padding:9px 12px}
+input {box-sizing:border-box;width:100%;accent-color:white}
+input::placeholder,small,footer,[role=status] {color:#bbb}
+button {cursor:pointer;flex:none;padding:6px 11px;font-size:13px}
+button:hover,input:hover {background:#303030;border-color:#aaa}
+button:disabled {color:#aaa;background:#151515;cursor:wait}
+:focus-visible {outline:2px solid white;outline-offset:2px}
+main {max-height:330px;overflow:auto;padding:0 18px}
+ul,p {padding:0;margin:0}
+li {display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 0;border-top:1px solid #333}
+strong {overflow-wrap:anywhere;min-width:0}
+small {display:block;font-size:12px;font-weight:400}
+[role=status]:not(:empty) {text-align:center;padding:30px 10px}
+[role=alert]:not(:empty) {margin:4px 18px;padding:10px;background:#191919;border-left:3px solid #e99;color:#ffd6d6}
+footer {font-size:12px;background:#151515;padding:12px 18px;border-top:1px solid #333}

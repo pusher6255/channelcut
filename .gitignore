@@ -1,0 +1,12 @@
+node_modules/
+web-ext-artifacts/
+.env
+
+# macOS metadata
+.DS_Store
+._*
+.AppleDouble
+.LSOverride
+.Spotlight-V100
+.Trashes
+.fseventsd
