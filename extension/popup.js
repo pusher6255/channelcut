@@ -21,7 +21,7 @@ function draw() {
     remove.onclick = async () => {
       error("");
       try {
-        await sync.remove(key);
+        await unblockChannel(key);
       } catch {
         error("Could not unblock this channel. Try again.");
       }
@@ -34,7 +34,12 @@ function draw() {
   if (focus >= 0) (list.children[Math.min(focus, list.childElementCount-1)]?.lastChild || search).focus();
 }
 search.oninput = draw;
-watchChannels(values => {
+watchChannels((values, measure) => {
+  const space = measure();
+  document.querySelector("#usage").textContent = space.percent + "% of sync storage used";
+  document.querySelector("#quota").textContent = space.full ?
+    "Your blocklist is full. Firefox Sync has no room for more channels. Unblock some channels to block new ones." :
+    space.percent >= 90 ? "Your blocklist is almost full. Unblock channels you no longer need to make room." : "";
   entries = new Map([...values].sort((a,b) => a[1].name.localeCompare(b[1].name,"en")));
   draw();
 }, error);

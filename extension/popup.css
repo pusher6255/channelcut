@@ -17,5 +17,6 @@ li {display:flex;align-items:center;justify-content:space-between;gap:10px;paddi
 strong {overflow-wrap:anywhere;min-width:0}
 small {display:block;font-size:12px;font-weight:400}
 [role=status]:not(:empty) {text-align:center;padding:30px 10px}
-[role=alert]:not(:empty) {margin:4px 18px;padding:10px;background:#191919;border-left:3px solid #e99;color:#ffd6d6}
+[role=alert]:not(:empty),#quota:not(:empty) {margin:4px 18px;padding:10px;background:#191919;border-left:3px solid #e99;color:#ffd6d6}
+#usage {margin-left:auto}
 footer {font-size:12px;background:#151515;padding:12px 18px;border-top:1px solid #333}
