@@ -54,6 +54,7 @@ node scripts/update.mjs "v$(node -p 'require("./extension/manifest.json").versio
 - 1.0.3부터 태그 기반 CI가 서명합니다. 새 릴리스마다 manifest 버전을 올리고 main 검증 후 해당 커밋에 일치하는 새 태그(예: v1.0.4)를 만들어 origin에 푸시합니다. 같은 버전을 개발자 허브에 수동으로 함께 제출하지 마세요.
 - 태그 푸시가 web-ext sign --channel unlisted를 실행합니다. 원본과 서명본의 일치 여부, 버전, ID, 업데이트 URL과 SHA-256을 검사한 다음 별도 클론에 blocker.xpi와 updates.json만 복사합니다. 공개 XPI 자체에는 실행에 필요한 확장 소스가 포함됩니다.
 - 공개 저장소의 Publish ChannelCut 워크플로가 두 파일을 재검증하고 버전별 GitHub Release를 발행한 다음 익명 다운로드를 대조합니다. 두 저장소의 Actions 결과를 각각 확인하세요.
-- 심사 지연 또는 실패 시 AMO 접수 내역을 먼저 확인합니다. 이미 제출한 태그를 재실행하지 마세요. 승인된 XPI와 위 검사 명령으로 만든 updates.json 또는 비공개 Actions의 signed-package 아티팩트를 사용해 별도 공개 저장소 클론에 두 파일만 커밋합니다. 공개 워크플로만 실패하면 해당 저장소에서 재실행합니다.
+- 서명 단계는 먼저 AMO API로 같은 버전의 기존 접수를 조회합니다. 이미 접수된 버전은 다시 제출하지 않고 승인을 기다린 뒤 해당 서명 파일을 내려받습니다. 태그를 옮기지 말고 Actions에서 main 브랜치로 Verify and release ChannelCut을 수동 실행하며 release_tag에 기존 태그를 입력해 재시도합니다. 확장 파일이 태그와 다르면 실행을 거부합니다.
+- 심사 지연 또는 실패 시 AMO 접수 내역을 먼저 확인합니다. 승인된 XPI와 위 검사 명령으로 만든 updates.json 또는 비공개 Actions의 signed-package 아티팩트를 사용해 별도 공개 저장소 클론에 두 파일만 커밋합니다. 공개 워크플로만 실패하면 해당 저장소에서 재실행합니다.
 
 [Mozilla 업데이트 안내](https://extensionworkshop.com/documentation/manage/updating-your-extension/)

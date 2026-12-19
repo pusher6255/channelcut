@@ -14,5 +14,5 @@ if [[ $1 == check ]]; then exit 0; fi
 cp blocker.xpi signed/updates.json "$repo/"
 cd "$repo"
 git add -- blocker.xpi updates.json
-git -c user.name='ChannelCut Release' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Publish $GITHUB_REF_NAME"
+git -c user.name='ChannelCut Release' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Publish ${RELEASE_TAG:?}"
 git push origin HEAD:main

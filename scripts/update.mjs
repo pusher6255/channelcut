@@ -26,7 +26,7 @@ if (dir) {
   }
   assert.deepEqual(JSON.parse(zip.readAsText("manifest.json")), source);
   const entries = zip.getEntries().filter(e => !e.isDirectory && !e.entryName.startsWith("META-INF/"));
-  assert.deepEqual(entries.map(e => e.entryName).sort(), readdirSync("extension").sort());
+  assert.deepEqual(entries.map(e => e.entryName).sort(), readdirSync("extension").filter(f => !f.startsWith(".")).sort());
   for (const entry of entries) {
     if (entry.entryName !== "manifest.json")
       assert.deepEqual(entry.getData(), readFileSync("extension/" + entry.entryName));

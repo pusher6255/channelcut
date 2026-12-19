@@ -4,9 +4,16 @@ on:
     branches: [main]
     tags: ['v*']
   workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Existing release tag to retry from main (extension files must match the tag)
+        required: false
+        default: ''
 permissions:
   contents: read
-concurrency: channelcut-${{ github.ref_type }}
+concurrency: channelcut-${{ inputs.release_tag || github.ref_type }}
+env:
+  RELEASE_TAG: ${{ inputs.release_tag || (github.ref_type == 'tag' && github.ref_name) || '' }}
 jobs:
   package:
     runs-on: ubuntu-latest
@@ -23,36 +30,55 @@ jobs:
           node-version: 24
       - run: npm ci --ignore-scripts
       - name: Validate source and tag
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
+          set -eo pipefail
           test "$GITHUB_REPOSITORY" = pusher6255/channelcut-dev
           test "${{ github.event.repository.private }}" = true
           npm test
           npm run lint
           npm run build
-          if [[ "$GITHUB_REF_TYPE" == tag ]]; then node scripts/update.mjs "$GITHUB_REF_NAME"; fi
+          if [[ -n "$RELEASE_TAG" ]]; then
+            [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+            if [[ "$GITHUB_REF_TYPE" != tag ]]; then
+              test "$GITHUB_REF" = refs/heads/main
+              gh api "repos/$GITHUB_REPOSITORY/compare/$RELEASE_TAG...$GITHUB_SHA" > compare.json
+              jq -e '(.status == "identical" or .status == "ahead") and ([.files[]?.filename | select(startswith("extension/"))] | length == 0)' compare.json
+              rm compare.json
+            fi
+            node scripts/update.mjs "$RELEASE_TAG"
+          fi
       - name: Check release repository access before signing
         env:
           DEPLOY_KEY: ${{ secrets.RELEASE_DEPLOY_KEY }}
         run: bash scripts/transfer.sh check
-      - name: Sign new version on AMO
-        if: github.ref_type == 'tag' && github.event_name == 'push'
+      - name: Sign new version on AMO (or fetch it if already submitted)
+        if: env.RELEASE_TAG != ''
         env:
           WEB_EXT_API_KEY: ${{ secrets.AMO_JWT_ISSUER }}
           WEB_EXT_API_SECRET: ${{ secrets.AMO_JWT_SECRET }}
         run: |
           test -n "$WEB_EXT_API_KEY" && test -n "$WEB_EXT_API_SECRET" || exit 1
-          node_modules/.bin/web-ext sign -s extension -a signed --channel unlisted --approval-timeout 3000000
-          node scripts/update.mjs "$GITHUB_REF_NAME" signed
+          status=0
+          node scripts/amo.mjs "${RELEASE_TAG#v}" signed || status=$?
+          if [[ $status == 3 ]]; then
+            node_modules/.bin/web-ext sign -s extension -a signed --channel unlisted --approval-timeout 3000000
+          elif [[ $status != 0 ]]; then
+            exit 1
+          fi
+          rm -f extension/.amo-upload-uuid
+          node scripts/update.mjs "$RELEASE_TAG" signed
           mv signed/*.xpi blocker.xpi
       - uses: actions/upload-artifact@v4
-        if: github.ref_type == 'tag' && github.event_name == 'push'
+        if: env.RELEASE_TAG != ''
         with:
           name: signed-package
           path: |
             blocker.xpi
             signed/updates.json
       - name: Transfer signed release only
-        if: github.ref_type == 'tag' && github.event_name == 'push'
+        if: env.RELEASE_TAG != ''
         env:
           DEPLOY_KEY: ${{ secrets.RELEASE_DEPLOY_KEY }}
         run: bash scripts/transfer.sh publish
