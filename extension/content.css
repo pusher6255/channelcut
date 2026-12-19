@@ -17,3 +17,16 @@ button.yb-block:disabled {background:#222; color:#aaa; cursor:wait}
   padding:14px; border-radius:12px; background:#111; color:#ffd6d6; border:1px solid #e99;
   font:15px system-ui; z-index:2147483647;
 }
+/* "Block channel" in YouTube's ⋮ menu. Sizes follow YouTube's own items; the
+   text color is copied from a neighbouring item so light and dark themes match. */
+.yb-menu-item {
+  display:flex; align-items:center; box-sizing:border-box; width:100%;
+  padding:0 12px 0 16px; min-height:36px; cursor:pointer; user-select:none;
+  font:400 14px/20px Roboto, Arial, sans-serif; white-space:nowrap; color:inherit;
+}
+.yb-menu-item[data-style=sheet] {padding:2px 16px; min-height:40px}
+.yb-menu-item svg {width:24px; height:24px; flex:none; margin-right:12px; fill:currentColor}
+.yb-menu-item span {margin-right:24px}
+.yb-menu-item[data-style=sheet] span {margin-right:0}
+.yb-menu-item:hover, .yb-menu-item:focus {background:color-mix(in srgb, currentColor 10%, transparent)}
+.yb-menu-item:focus-visible {outline:2px solid; outline-offset:-2px}
