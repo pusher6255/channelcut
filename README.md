@@ -51,7 +51,7 @@ node scripts/update.mjs "v$(node -p 'require("./extension/manifest.json").versio
 
 - 비공개 저장소의 Actions secrets에 AMO_JWT_ISSUER, AMO_JWT_SECRET 및 공개 저장소 전용 쓰기 배포 키 RELEASE_DEPLOY_KEY를 설정합니다. 배포 키의 공개키는 channelcut-releases의 Deploy keys에만 등록합니다. 개인 GitHub 토큰은 사용하지 않습니다.
 - main 푸시는 테스트, 빌드, 공개 저장소 SSH 쓰기 권한 모의 검사를 실행합니다. 신뢰하는 관리자만 main과 릴리스 태그에 쓰도록 관리하세요. GitHub SSH 호스트 키 변경 시 공식 메타데이터를 확인하여 scripts/github_known_hosts를 갱신합니다.
-- 1.0.3은 개발자 허브에서 최초 서명합니다. 중복 제출을 막기 위해 이 버전은 비공개 저장소에 태그하지 않습니다. 다음 릴리스부터 manifest 버전을 올리고 main 검증 후 해당 커밋에 일치하는 새 태그(예: v1.0.4)를 만들어 origin에 푸시합니다.
+- 1.0.3부터 태그 기반 CI가 서명합니다. 새 릴리스마다 manifest 버전을 올리고 main 검증 후 해당 커밋에 일치하는 새 태그(예: v1.0.4)를 만들어 origin에 푸시합니다. 같은 버전을 개발자 허브에 수동으로 함께 제출하지 마세요.
 - 태그 푸시가 web-ext sign --channel unlisted를 실행합니다. 원본과 서명본의 일치 여부, 버전, ID, 업데이트 URL과 SHA-256을 검사한 다음 별도 클론에 blocker.xpi와 updates.json만 복사합니다. 공개 XPI 자체에는 실행에 필요한 확장 소스가 포함됩니다.
 - 공개 저장소의 Publish ChannelCut 워크플로가 두 파일을 재검증하고 버전별 GitHub Release를 발행한 다음 익명 다운로드를 대조합니다. 두 저장소의 Actions 결과를 각각 확인하세요.
 - 심사 지연 또는 실패 시 AMO 접수 내역을 먼저 확인합니다. 이미 제출한 태그를 재실행하지 마세요. 승인된 XPI와 위 검사 명령으로 만든 updates.json 또는 비공개 Actions의 signed-package 아티팩트를 사용해 별도 공개 저장소 클론에 두 파일만 커밋합니다. 공개 워크플로만 실패하면 해당 저장소에서 재실행합니다.
