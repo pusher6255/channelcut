@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "ChannelCut",
-  "version": "1.0.4",
+  "version": "1.0.5",
   "description": "Hide videos and Shorts from selected YouTube channels and sync your blocklist across Firefox devices.",
   "browser_specific_settings": {
     "gecko": {
