@@ -12,9 +12,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 65
     steps:
-      - uses: actions/checkout@v5
-        with:
-          persist-credentials: false
+      - name: Fetch the exact source archive (supports SHA-256 repositories)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/tarball/$GITHUB_SHA" | tar -xz --strip-components=1
       - uses: actions/setup-node@v5
         with:
           node-version: 24
