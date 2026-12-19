@@ -1,11 +1,10 @@
-# ChannelCut UI
+# UI
 
-Write all ChannelCut user interface copy in natural English, regardless of the browser or OS language. This includes manifest metadata, popup content, injected controls, tooltips, accessible names, placeholders, and all status, confirmation, empty, and error messages. Set the language of extension-owned HTML and injected controls to English.
+- All UI text in English.
+- Keep channel names, user data and YouTube locale matching as-is; test with non-English channels.
 
-Preserve channel names, handles, user data, and localized YouTube recognition logic in their original languages. Test English UI with non-English channel data.
+# Release
 
-# ChannelCut Release
-
-ChannelCut ships through AMO unlisted (self-distributed) automatic signing from `v*` tags in pusher6255/channelcut, which also hosts the signed XPI and `updates.json` as GitHub Releases. Keep the fixed add-on ID `yt-blocker@pusher6255.github.io` and the public `update_url` in the manifest unchanged.
-
-Write clean code that passes AMO automatic validation without warnings. Run `npm run lint` (web-ext lint) and `npm test` before every signing, and never sign a build with lint warnings or errors.
+- `v*` tag → AMO unlisted signing → XPI + `updates.json` on this repo's Releases.
+- Never change add-on ID `yt-blocker@pusher6255.github.io` or `update_url`.
+- `npm run lint` and `npm test` must pass with zero warnings before signing.
