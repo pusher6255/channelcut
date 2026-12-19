@@ -5,10 +5,11 @@
 <link rel="stylesheet" href="popup.css">
 <header>
   <h1><img src="icon.svg" width="28" height="28" alt="">ChannelCut</h1>
-  <div class="summary">Blocked channels <span id="count"></span></div>
+  <div class="summary">Blocked channels <span id="count"></span> <small id="usage"></small></div>
   <input type="search" placeholder="Search by name, handle, or ID" aria-label="Search blocked channels">
 </header>
 <p role="alert"></p>
+<p id="quota" aria-live="polite"></p>
 <main><div role="status"></div><ul></ul></main>
 <footer>To sync your list, enable Add-ons in Firefox Sync settings.</footer>
 <script src="sync.js"></script>

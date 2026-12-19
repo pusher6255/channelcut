@@ -92,7 +92,7 @@ function warn(message) {
   }
   alert.textContent = message;
   clearTimeout(timer);
-  timer = setTimeout(() => alert.remove(), 6000);
+  timer = setTimeout(() => alert.remove(), 10000);
 }
 
 function render(card) {
@@ -123,9 +123,11 @@ function render(card) {
       if (!current || current.key !== button.dataset.key) return render(card);
       button.disabled = true;
       try {
-        await sync.set({[current.key]: {name: current.name, handle: current.handle || ""}});
-      } catch {
-        warn("Could not save your blocklist. If Sync storage is full, unblock some channels in ChannelCut and try again.");
+        await blockChannel(current.key, {name: current.name, handle: current.handle || ""});
+      } catch (e) {
+        warn(e instanceof FullError ?
+          "Your ChannelCut blocklist is full: Firefox Sync has no room for this channel. Unblock some channels in the ChannelCut popup, then try again." :
+          "Could not save your blocklist. Try again.");
       } finally {
         button.disabled = false;
       }
